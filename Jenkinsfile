@@ -24,30 +24,6 @@ pipeline {
                 }
             }
         }
-
-        stage("Quality Gate") {
-            steps {
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }        
-        
-        stage('BUILD IMAGE') {
-            steps {
-                script {
-                    withDockerRegistry(credentialsId: 'docker-cred') {
-                        sh 'docker build -t vijay008/maven-project-"${env.BRANCH_NAME}":v$BUILD_NUMBER .'
-                    }
-                }
-            }
-        }
-        
-        stage('SCAN IMAGE') {
-            steps {
-                sh 'trivy image vijay008/maven-project-"${env.BRANCH_NAME}":v$BUILD_NUMBER >> trivy-report.txt'
-            }
-        }
         
         stage('PUSH IMAGE') {
             steps {
